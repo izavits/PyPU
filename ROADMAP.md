@@ -20,6 +20,7 @@ file tracks what is planned, where the code comes from, and what to watch for wh
 | 0.7.0 (released 2026-11-20) | `IFPNU`'s first-step detector by name (`"IF"`, `"EIF"`, `"OIF"`, `"LOF"`, `"DIF"`); `pypu.anomaly` with `ExtendedIsolationForest` (eif) and `OptIForest`, ported from the detectors of the iFPNU experiments; optional PyOD extra (porting note 14). |
 | 0.8.0 (released 2026-11-24) | The SAR labeling mechanisms of PU-Bench: `label_sar_lbe` (LBE-A, LBE-B) and `label_sar_pusb` (PUSB), also in `make_pu_split`; `pu_accuracy_score`, the proxy accuracy of Wang et al. minus the prior, for single-training-set and case-control data (porting note 15). |
 | 0.9.0 (released 2026-11-27) | `PUExtraTrees`, PU Extra Trees (Wilton et al., NeurIPS 2022), from the authors' code as PU-Bench runs it (porting note 16). |
+| 0.10.0 (released 2026-12-12) | `ImPULSeS`, `PSPU` and `WConPU`, self-supervised PU models (optional PyTorch extra), from the author's adaptations to tabular data for the iFPNU experiments (porting note 17). |
 | Later | Loaders for the benchmark datasets, a benchmark table comparing all methods on many datasets. |
 
 ## Methods and their sources
