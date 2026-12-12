@@ -41,6 +41,7 @@ are identical to the copies in `pu_monorepo/iFPNU/`, so the monorepo is the sing
 | `PUe` | `pu_monorepo/iFPNU/models/PUe.py`, `models/helper_files/km.py` | torch, cvxopt |
 | `ElkanNoto`, `PUBagging`, `RankPruning` | `pu_monorepo/PU_Hellinger_Trees/pos_noisyneg/` | scikit-learn |
 | `PUExtraTrees` | PU-Bench's `train/puet/` (github.com/XiXiphus/PU-Bench, MIT), the authors' github.com/jonathanwilton/PUExtraTrees (MIT, commit 5cb15d7) with leaf probabilities added | numpy, scikit-learn |
+| `ImPULSeS`, `PSPU`, `WConPU` | `pu_learning/models/tabular_ssl.py`, `models/ImPULSeS.py`, `models/PSPU.py`, `models/WConPU.py`, run by `baseline_runner.py` and `main_ImPULSeS.py`, `main_PSPU.py`, `main_WConPU.py`, specified in `revision/method_specs.md`; ImPULSeS's losses from github.com/JSchweisthal/ImPULSeS (MIT, commit 6ff036e) | torch |
 | `RebalancedPU`, `PropensityWeightedPU`, `BiasedSVM`, `SpyPU`, `PEBL` | The papers, checked against the notebooks of github.com/hkiyomaru/pu-learning (MIT); `SpyPU` replaces the planned `SpyEM` of `pos_noisyneg/spyEM.py` (which needed pomegranate and imbalanced-learn) | scikit-learn |
 | Focal nnPU losses (not planned: network nnPU dropped) | `pu_monorepo/iFPNU/pu/losses.py` | torch |
 
@@ -502,6 +503,44 @@ trees ran both with linear SVMs.
       value of a feature when its two highest values are adjacent floats, leaving an empty
       child, where the authors' code fails; PyPU makes it a leaf. The port is 3 to 7 times
       faster than the original on 2,000 to 10,000 samples.
+17. **ImPULSeS, PSPU and WConPU (resolved).** Sources: the author's adaptations of the three
+    methods to tabular data, written for the iFPNU experiments in `pu_learning/` (see the
+    table above). `revision/method_specs.md` records the adaptations, the choices where the papers
+    are silent and the decisions D1 to D6. PSPU (Wang et al., ICME 2024) and WConPU (Yuan,
+    Gong, Tao and Yang, IEEE TNNLS 36, 2025) have no official code and were reimplemented
+    from the papers. ImPULSeS's loss code follows the authors' repository, which credits the
+    debiased contrastive loss of github.com/chingyaoc/DCL and the imbalanced nnPU loss of Su
+    et al., all MIT; `THIRD_PARTY_NOTICES.md` has the three. Decided with the author on
+    2026-12-12:
+    - `prior` is P(y = 1) in all three, and required. PSPU uses it as the experiments did,
+      in its nnPU risk and to size the pseudo-labels. ImPULSeS and WConPU take the share of
+      positives among the unlabeled samples, derived as in `baseline_runner.unlabeled_prior`
+      with `scenario="single"` (default), or equal to `prior` with `"case_control"`, as in
+      `PUExtraTrees` (the shared `pypu/models/_scenario.py`); WConPU's alignment weighs its
+      labeled term by `prior`.
+    - The defaults are the experiments' settings (PSPU 20 + 100 epochs, ImPULSeS 500 + 100,
+      WConPU 800), plus `device="cpu"` and `random_state`; `random_state=i` seeds PyTorch as
+      the experiments' `seed_everything(i)` did, and the caller's random state is restored.
+    - PSPU predicts with `g_pu`, as reported; `g_ps` is not kept.
+    - The names are the methods'; the docstrings say that the models are the author's
+      tabular adaptations.
+    - WConPU keeps the default alignment weight of 0.1, although with it the share of
+      samples that `predict` labels positive can end far from the true one, in either
+      direction (all of them on the data of scikit-learn's `check_classifiers_train`). The
+      model contract test runs it with a weight of 1, and the docstring documents the drift.
+
+    `tests/models/_original_tabular_ssl.py` holds copies of the original code, checked
+    against it by comparing their syntax trees: progress printing, `seed_everything` and
+    PSPU's `extra_scores` are removed, and WConPU's `fit` keeps its soft labels for the
+    tests. The tests train each port and its original from the same seed, in three cases
+    (the experiments' settings, every setting changed, tiny data), and require the same
+    weights and BatchNorm statistics to the last bit, and for WConPU the same prototypes
+    and soft labels; the probabilities agree within 1e-6 (float64 against float32). The
+    experiments trained on the CPU, except part of WConPU's runs, on Apple's MPS, whose
+    rounding differs. On macOS, PyTorch copies, compares and multiplies the 256-unit layers
+    on several threads, which crashes next to LightGBM's OpenMP runtime: training,
+    prediction and `copy.deepcopy` (`SingleThreadCopyMixin`) run on one thread, as do the
+    tests' own PyTorch calls.
 
 ## Validating ports
 

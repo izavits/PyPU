@@ -158,6 +158,58 @@ details.
   `feature_importances_` is the original's risk reduction, not normalized; with the uPU
   risk it can be infinite. The original's supervised (PN) mode is not ported.
 
+### ImPULSeS, PSPU and WConPU
+
+- They port the PyPU author's adaptations of the three methods to tabular data, written for
+  the iFPNU experiments. The authors of PSPU and WConPU released no code, so those two were
+  implemented from the papers; ImPULSeS's losses come from its authors' code. From the same
+  seed, training gives the networks of the experiments' code, to the last bit. The
+  defaults are the experiments' settings, and every model needs the class prior.
+- The three share what changed for tabular data:
+
+  | In the papers | In PyPU |
+  | --- | --- |
+  | Convolutional networks (ImPULSeS: a ResNet-50) | One MLP encoder: Linear($d$, 256), BatchNorm, ReLU, Linear(256, 256), BatchNorm, ReLU; ImPULSeS and WConPU add a projection head to 128 dimensions |
+  | Augmented images | SCARF corruption: a share of each sample's features is replaced by those of random training samples, 0.2 of them in a weak view and 0.6 in a strong one |
+  | Batches and queues sized for image datasets | At most the number of training samples |
+
+  Standardize the features: the corruption mixes values of different samples, and the
+  encoder's first layer is linear.
+- **ImPULSeS** pretrains for 500 epochs, as in the paper (its authors' code: 100), since
+  tabular datasets give far fewer steps per epoch, and shuffles the classifier's batches
+  (that code: a fixed order). Its classifier's risk takes the share of positives among the
+  unlabeled samples (`unlabeled_prior_`), derived from `prior` as in
+  {class}`~pypu.models.PUExtraTrees`. Its probabilities are those of a classifier trained
+  as if half of the samples were positive (`oversampled_prior`), so `predict` labels too
+  many samples positive: threshold at the prior.
+- **PSPU** fills in what the paper leaves open: 20 epochs of nnPU before the first
+  pseudo-labels, then 100 epochs; Adam (learning rate 0.001, weight decay 0.0005, batches of
+  128); pseudo-labels for half of the positives the prior expects among the unlabeled
+  samples; mixup with Beta(0.75, 0.75), each pseudo-positive paired with a random
+  pseudo-negative; the pseudo-supervised loss in FixMatch's form, with a confidence
+  threshold of 0.95; a consistency loss between the softmax of the encoder's outputs on two
+  views; and the knowledge transfer after each epoch with a decay of 0.9, which also blends
+  the BatchNorm statistics. Each batch holds unlabeled samples and the labeled positives, or
+  a random subset of them when there are more than a batch: with few labeled positives, a
+  uniform batch would usually hold none. Its nnPU risk takes the prior of the population,
+  as the experiments did, although the share of positives among the unlabeled samples is
+  lower when the labeled positives were taken out of them. It predicts with
+  $g_\text{PU}$, as the experiments reported; $g_\text{PS}$ is not kept.
+- **WConPU** keeps the paper's settings (800 epochs; SGD with momentum 0.9 and learning
+  rate 0.01, annealed along a cosine; a queue of 8192; $\alpha = 0.9$, $\lambda = 0.999$,
+  $\rho = 0.07$), but fixes the weights of its contrastive and alignment losses at 0.1,
+  where the paper tunes them on labeled validation data, which PU data lack. Where the
+  paper is silent: the prototypes start as the mean embeddings of the unlabeled and the
+  labeled samples under the initial network; a sample's own key is always among its
+  positives, and a hard negative never; the hard negatives weigh
+  $1 / \max(\text{dissimilarity}, 0.001)$; the first quartile is the order statistic at
+  $\lfloor 0.25 (m - 1) \rfloor$; the self-adaptive thresholds use $\lambda$ too; and SGD
+  has a weight decay of 0.0001. The soft labels of the unlabeled samples and the alignment
+  of their predictions use the share of positives among them (`unlabeled_prior_`).
+- With WConPU's default alignment weight, the share of samples that `predict` labels
+  positive can end far from the true one, in either direction; a weight of 1 kept it close
+  on the data tried (see its docstring and example).
+
 ## Models implemented from the papers
 
 - **ElkanNoto** estimates the label frequency on out-of-fold scores. Its weighted form

@@ -87,11 +87,14 @@ def make_models(prior, label_frequency):
         models["NNPUBoost"] = NNPUBoost(prior=prior, random_state=0)
         models["ImbalancedNNPUBoost"] = ImbalancedNNPUBoost(prior=prior, random_state=0)
     if importlib.util.find_spec("torch") is not None:
-        from pypu.models import ALMPU, LBE, PUe
+        from pypu.models import ALMPU, LBE, PSPU, ImPULSeS, PUe, WConPU
 
         models["LBE"] = LBE(random_state=0)
         models["PUe (trained)"] = PUe(prior=prior, n_steps=2000, learning_rate=0.01, random_state=0)
         models["ALMPU"] = ALMPU(random_state=0)
+        models["ImPULSeS"] = ImPULSeS(prior=prior, random_state=0)
+        models["PSPU"] = PSPU(prior=prior, random_state=0)
+        models["WConPU"] = WConPU(prior=prior, random_state=0)
     return models
 
 

@@ -40,6 +40,8 @@ One example per model in ``models/``:
   (PyTorch).
 - Labels not chosen at random (SAR): ``plot_sarem.py``, ``plot_propensity_weighting.py``,
   ``plot_lbe.py``, ``plot_pue.py`` (PyTorch).
+- Self-supervised learning (PyTorch): ``plot_impulses.py``, ``plot_pspu.py``,
+  ``plot_wconpu.py``.
 
 Comparison
 ----------

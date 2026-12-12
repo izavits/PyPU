@@ -186,13 +186,16 @@ class WConPU(SingleThreadCopyMixin, BasePUClassifier):
     step comparing the batch with up to ``queue_size`` queued embeddings.
 
     With the default ``alignment_weight`` of 0.1, the setting of the experiments, the share of
-    samples predicted positive grows over the epochs. On synthetic data with half of the
-    positives labeled, WConPU predicted nearly every sample positive after 300 epochs when half
-    of the samples were positive, and 26% of them after 800 epochs when 7% were; by then its
-    ranking had suffered too (an AUC of 0.56 and 0.86, against 0.99 and 0.96 with a weight of
-    1). In the iFPNU experiments, with 6% positives on average, it predicted about twice that
-    share positive. A weight of 1 kept the share near the true one on the synthetic data:
-    raise ``alignment_weight`` for balanced data or long training.
+    samples that ``predict`` labels positive can end far from the true one, in either
+    direction. On synthetic data, WConPU labeled none of the samples positive where 40% were
+    and 30% of the positives were labeled. Where half were positive and half of the positives
+    labeled, it labeled nearly all positive after 300 epochs, and after 800 its ranking was
+    barely better than chance (an AUC of 0.56, against 0.99 with a weight of 1). Where 7% were
+    positive, it labeled 26% after 800 epochs (an AUC of 0.86, against 0.96). In the iFPNU
+    experiments, with 6% positives on average, it labeled about twice that share positive. A
+    weight of 1 kept the share near the true one on all these synthetic data: raise
+    ``alignment_weight`` when the labels of ``predict`` matter, or threshold the scores at the
+    prior.
 
     References
     ----------

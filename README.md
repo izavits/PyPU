@@ -12,9 +12,9 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/pypu-learn?label=Python)](https://pypi.org/project/pypu-learn/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](https://github.com/izavits/PyPU/blob/main/LICENSE)
 
-> **Status: alpha.** Twenty-one models, PU data generation, evaluation and class-prior estimation
-> are available; the API may still change before 1.0. More methods are planned: see the
-> [roadmap](https://github.com/izavits/PyPU/blob/main/ROADMAP.md).
+> **Status: alpha.** Twenty-four models, PU data generation, evaluation and class-prior
+> estimation are available; the API may still change before 1.0. More methods are planned:
+> see the [roadmap](https://github.com/izavits/PyPU/blob/main/ROADMAP.md).
 
 In PU learning the training data hold some examples labeled positive and many unlabeled
 examples, which are a mix of positives and negatives. No example is labeled negative. This
@@ -43,9 +43,9 @@ On macOS, the LightGBM-based models need the OpenMP runtime, which LightGBM's wh
 include: `brew install libomp`.
 
 The XGBoost-based models (`UPUBoost`, `NNPUBoost`, `ImbalancedNNPUBoost`), the
-PyTorch-based models (`LBE`, `PUe`, `ALMPU`), the KM estimator of the class prior (`KMPrior`, also
-used by `PUe` when no prior is given) and PyOD's deep isolation forest as the first step of
-`IFPNU` (`detector="DIF"`) need optional extras:
+PyTorch-based models (`LBE`, `PUe`, `ALMPU`, `ImPULSeS`, `PSPU`, `WConPU`), the KM estimator
+of the class prior (`KMPrior`, also used by `PUe` when no prior is given) and PyOD's deep
+isolation forest as the first step of `IFPNU` (`detector="DIF"`) need optional extras:
 
 ```bash
 pip install "pypu-learn[xgboost]"
@@ -61,7 +61,9 @@ On Linux, PyPI's PyTorch wheels include CUDA; for the smaller CPU build, install
 first as described on [pytorch.org](https://pytorch.org). On macOS, PyTorch bundles its own
 OpenMP runtime, which conflicts with the one LightGBM uses: PyPU loads LightGBM first and
 runs its PyTorch models and detectors on one thread, so they work together, but importing
-`torch` yourself before using a LightGBM-based model can crash LightGBM.
+`torch` yourself before using a LightGBM-based model can crash LightGBM. To call a fitted
+model's network yourself, such as `ImPULSeS`'s `encoder_`, first set
+`torch.set_num_threads(1)`.
 
 To try features that are not released yet, install from GitHub:
 
@@ -247,6 +249,9 @@ flexible classifier (`estimator=`) can help BBE on non-linear data.
 | `LBE` | Gong et al.: EM that learns a logistic classifier together with a logistic model of the labeling bias, as in the original experiments | available (`[torch]` extra) |
 | `PUe` | Wang et al.: a logistic classifier trained with normalized inverse propensity weights, as in the original experiments | available (`[torch]` extra) |
 | `ALMPU` | Wei et al.: an MLP trained with an augmented-Lagrangian constraint on the unlabeled samples, then retrained towards pseudo-labels from the trends of its predictions | available (`[torch]` extra) |
+| `ImPULSeS` | Dorigatti et al.: an MLP encoder pretrained by contrastive learning without labels, then a linear classifier on the imbalanced nnPU risk | available (`[torch]` extra) |
+| `PSPU` | Wang et al.: an nnPU network that learns from a second network trained on its pseudo-labels (pseudo-supervision and knowledge transfer) | available (`[torch]` extra) |
+| `WConPU` | Yuan et al.: a network trained on soft pseudo-labels from class prototypes, with a contrastive loss that weighs hard negatives | available (`[torch]` extra) |
 | `RebalancedPU` | Elkan's rebalancing: a labeled-vs-unlabeled classifier with sample weights from the label frequency, so that it classifies like a classifier of the true labels | available |
 | `PropensityWeightedPU` | Bekker et al.: risk minimization on SAR data with a known (or estimated) propensity, weighting labeled samples by its inverse | available |
 | `BiasedSVM` | Liu et al.: an SVM on PU labels with class weights chosen by Lee and Liu's criterion | available |
@@ -386,6 +391,24 @@ from pypu.models import ALMPU
 
 clf = ALMPU(random_state=0).fit(X_train, s_train)  # random_state=i: set_seed(i)
 clf.pollution_  # far above the expected share of positives: distrust the model
+```
+
+`ImPULSeS`, `PSPU` and `WConPU` port the PyPU author's adaptations of three self-supervised
+methods to tabular data, written for the iFPNU experiments: an MLP encoder replaces the
+convolutional networks, and random feature corruption (SCARF) the image augmentations.
+From the same seed they train the networks of that code, to the last bit. They need the
+class prior and standardized features, and train for longer than the other models (WConPU
+the longest, 800 epochs by default). `ImPULSeS`'s probabilities assume a prior of 0.5, so
+threshold its scores at the prior; with its default alignment weight of 0.1, the share that
+`WConPU` labels positive can be far off (see the docstrings):
+
+```python
+from pypu.models import PSPU, ImPULSeS, WConPU
+
+# random_state=i: torch.manual_seed(i), as in run i of the experiments
+impulses = ImPULSeS(prior=0.2, random_state=0).fit(X_train, s_train)
+pspu = PSPU(prior=0.2, random_state=0).fit(X_train, s_train)
+wconpu = WConPU(prior=0.2, alignment_weight=1.0, random_state=0).fit(X_train, s_train)
 ```
 
 The classic methods of Bekker and Davis's survey need only scikit-learn. Two need the class

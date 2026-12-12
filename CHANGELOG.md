@@ -9,6 +9,33 @@ the public API may change between minor versions; such changes are always listed
 
 ## [Unreleased]
 
+### Added
+
+- `ImPULSeS`, `PSPU` and `WConPU` in `pypu.models`, three self-supervised PU methods
+  (`[torch]` extra). They port the PyPU author's adaptations of the methods to tabular data,
+  written for the iFPNU experiments: an MLP encoder replaces the convolutional networks, and
+  random feature corruption (SCARF) the image augmentations. From the same seed they train
+  the networks of that code to the last bit. The defaults are the experiments' settings, and
+  all three need the class prior.
+  - `ImPULSeS` (Dorigatti et al., 2022): an encoder pretrained without labels with the
+    debiased contrastive loss, then a linear classifier on the imbalanced nnPU risk, with
+    the losses of the authors' code.
+  - `PSPU` (Wang et al., ICME 2024): an nnPU network whose weights move after each epoch
+    towards those of a second network trained on its pseudo-labels, with mixup and
+    FixMatch's loss.
+  - `WConPU` (Yuan et al., IEEE TNNLS 2025): a network trained on soft pseudo-labels from
+    class prototypes, with a contrastive loss that weighs hard negatives, against a momentum
+    queue, and an alignment of its predictions with the prior. With the default alignment
+    weight of 0.1, the share of samples that `predict` labels positive can end far from the
+    true one; a weight of 1 keeps it close (see the docstring).
+  - `ImPULSeS` and `WConPU` derive the share of positives among the unlabeled samples
+    (`unlabeled_prior_`) from the prior according to `scenario`, `"single"` (default) or
+    `"case_control"`, as `PUExtraTrees` does.
+- An example for each of the three, which the comparison example and the user guide also
+  include; the implementation notes list how they were adapted.
+- The installation page explains how to call a fitted model's network yourself on macOS,
+  where PyTorch must then run on one thread.
+
 ## [0.9.0] - 2026-11-27
 
 PU Extra Trees: extremely randomized trees grown on the nnPU or uPU risk.
