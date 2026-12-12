@@ -42,6 +42,7 @@ _MODELS: dict[str, str] = {
     "SAREM": "pypu.models.sarem",
     "SpyPU": "pypu.models.two_step",
     "UPUBoost": "pypu.models.risk_boost",
+    "WConPU": "pypu.models.wconpu",
 }
 
 __all__ = [
@@ -68,6 +69,7 @@ __all__ = [
     "RebalancedPU",
     "SpyPU",
     "UPUBoost",
+    "WConPU",
 ]
 
 if TYPE_CHECKING:
@@ -90,6 +92,7 @@ if TYPE_CHECKING:
     from pypu.models.risk_boost import ImbalancedNNPUBoost, NNPUBoost, UPUBoost
     from pypu.models.sarem import SAREM
     from pypu.models.two_step import PEBL, SpyPU
+    from pypu.models.wconpu import WConPU
 
 
 def __getattr__(name: str):

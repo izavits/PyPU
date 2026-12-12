@@ -57,6 +57,15 @@ MODEL_PARAMS = {
     "ImPULSeS": {"prior": 0.3, "scenario": "case_control", "n_pretrain_epochs": 30},
     # 5 epochs after the warm-up instead of 100, to keep the checks quick.
     "PSPU": {"prior": 0.3, "n_epochs": 5},
+    # 30 epochs instead of 800, to keep the checks quick. With the default alignment weight of
+    # 0.1, the predictions drift to the positive class on the balanced data of
+    # check_classifiers_train (see WConPU's docstring); a weight of 1 keeps them in place.
+    "WConPU": {
+        "prior": 0.3,
+        "scenario": "case_control",
+        "n_epochs": 30,
+        "alignment_weight": 1.0,
+    },
     "RebalancedPU": {"prior": 0.3},
     "PropensityWeightedPU": {"propensity": 0.5},
 }

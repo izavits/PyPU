@@ -100,6 +100,7 @@ These models need PyTorch.
 
    ImPULSeS
    PSPU
+   WConPU
 
 Base class
 ~~~~~~~~~~
