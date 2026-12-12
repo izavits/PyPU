@@ -55,6 +55,8 @@ MODEL_PARAMS = {
     # to 75% labeled samples, more than a prior of 0.3 allows in the single-training-set
     # scenario.
     "ImPULSeS": {"prior": 0.3, "scenario": "case_control", "n_pretrain_epochs": 30},
+    # 5 epochs after the warm-up instead of 100, to keep the checks quick.
+    "PSPU": {"prior": 0.3, "n_epochs": 5},
     "RebalancedPU": {"prior": 0.3},
     "PropensityWeightedPU": {"propensity": 0.5},
 }

@@ -99,6 +99,7 @@ These models need PyTorch.
    :template: class.rst
 
    ImPULSeS
+   PSPU
 
 Base class
 ~~~~~~~~~~

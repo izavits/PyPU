@@ -30,6 +30,7 @@ _MODELS: dict[str, str] = {
     "NaivePU": "pypu.models.naive",
     "NNPUBoost": "pypu.models.risk_boost",
     "PEBL": "pypu.models.two_step",
+    "PSPU": "pypu.models.pspu",
     "PropensityWeightedPU": "pypu.models.propensity_weighting",
     "PUBagging": "pypu.models.bagging",
     "PUe": "pypu.models.pue",
@@ -49,6 +50,7 @@ __all__ = [
     "IFPU",
     "LBE",
     "PEBL",
+    "PSPU",
     "SAREM",
     "BiasedSVM",
     "ElkanNoto",
@@ -81,6 +83,7 @@ if TYPE_CHECKING:
     from pypu.models.lbe import LBE
     from pypu.models.naive import NaivePU
     from pypu.models.propensity_weighting import PropensityWeightedPU
+    from pypu.models.pspu import PSPU
     from pypu.models.pue import PUe
     from pypu.models.rank_pruning import RankPruning
     from pypu.models.rebalancing import RebalancedPU

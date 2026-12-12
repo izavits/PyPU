@@ -88,6 +88,23 @@ def sample_positives(n_p, batch_size):
     return torch.randperm(n_p)[:batch_size]
 
 
+def nnpu_loss(g_p, g_u, prior, beta=0.0, gamma=1.0):
+    """Return the nnPU objective and risk (Kiryo et al., 2017), with the sigmoid loss.
+
+    ``g_p`` and ``g_u`` are the outputs on the labeled and the unlabeled samples, ``prior``
+    the class prior. The objective is the risk, or ``-gamma`` times its negative part when
+    that part is below ``-beta`` (the nnPU update).
+    """
+    r_p_plus = torch.sigmoid(-g_p).mean()
+    r_p_minus = torch.sigmoid(g_p).mean()
+    r_u_minus = torch.sigmoid(g_u).mean()
+    neg_risk = r_u_minus - prior * r_p_minus
+    risk = prior * r_p_plus + neg_risk
+    if neg_risk.item() < -beta:
+        return -gamma * neg_risk, risk
+    return risk, risk
+
+
 def imbalanced_nnpu_loss(g_p, g_u, prior_u, pi_prime=0.5, beta=0.0, gamma=1.0):
     """Return the imbalanced nnPU objective and risk (Su et al., 2021), with the sigmoid loss.
 

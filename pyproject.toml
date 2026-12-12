@@ -43,7 +43,7 @@ dependencies = [
 [project.optional-dependencies]
 # The PU risk boosting models (UPUBoost, NNPUBoost, ImbalancedNNPUBoost).
 xgboost = ["xgboost>=2.0"]
-# The neural models (LBE, PUe, ALMPU, ImPULSeS); ALMPU also needs jenkspy.
+# The neural models (LBE, PUe, ALMPU, ImPULSeS, PSPU); ALMPU also needs jenkspy.
 torch = ["torch>=2.2", "jenkspy>=0.4"]
 # The KM class-prior estimator (KMPrior, and PUe without a given prior). cvxopt is GPL-3.0.
 cvxopt = ["cvxopt>=1.3"]
