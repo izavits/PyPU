@@ -24,6 +24,7 @@ _MODELS: dict[str, str] = {
     "ElkanNoto": "pypu.models.elkan_noto",
     "IFPNU": "pypu.models.ifpnu",
     "IFPU": "pypu.models.ifpu",
+    "ImPULSeS": "pypu.models.impulses",
     "ImbalancedNNPUBoost": "pypu.models.risk_boost",
     "LBE": "pypu.models.lbe",
     "NaivePU": "pypu.models.naive",
@@ -51,6 +52,7 @@ __all__ = [
     "SAREM",
     "BiasedSVM",
     "ElkanNoto",
+    "ImPULSeS",
     "ImbalancedNNPUBoost",
     "NNPUBoost",
     "NaivePU",
@@ -75,6 +77,7 @@ if TYPE_CHECKING:
     from pypu.models.hellinger import PUHellingerForest, PUHellingerTree
     from pypu.models.ifpnu import IFPNU
     from pypu.models.ifpu import IFPU
+    from pypu.models.impulses import ImPULSeS
     from pypu.models.lbe import LBE
     from pypu.models.naive import NaivePU
     from pypu.models.propensity_weighting import PropensityWeightedPU

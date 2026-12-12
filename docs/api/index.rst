@@ -89,6 +89,17 @@ Labels not chosen at random (SAR)
    LBE
    PUe
 
+Self-supervised learning
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+These models need PyTorch.
+
+.. autosummary::
+   :toctree: generated/
+   :template: class.rst
+
+   ImPULSeS
+
 Base class
 ~~~~~~~~~~
 

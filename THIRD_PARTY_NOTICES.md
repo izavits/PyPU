@@ -14,6 +14,40 @@ from the projects below, credited here with their license texts where they have 
   2025).
 - **License:** none is stated with the code.
 
+## DCL (debiased contrastive learning)
+
+- **Used in:** `src/pypu/models/_tabular_ssl.py` (`ImPULSeS`): the debiased contrastive loss,
+  which the ImPULSeS code took from DCL. The tests (`tests/models/_original_tabular_ssl.py`)
+  hold a copy of it.
+- **Source:** https://github.com/chingyaoc/DCL, by Ching-Yao Chuang, the code of "Debiased
+  contrastive learning" (C.-Y. Chuang, J. Robinson, L. Yen-Chen, A. Torralba and S. Jegelka,
+  NeurIPS 2020).
+- **License:** MIT.
+
+```
+MIT License
+
+Copyright (c) 2020 Ching-Yao Chuang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## eif (Extended Isolation Forest)
 
 - **Used in:** `src/pypu/anomaly/_eif.py` (`ExtendedIsolationForest`, and `IFPNU`'s
@@ -51,6 +85,78 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 MIT License
 
 Copyright (c) 2019 Jungdae Kim, Qing Yu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Imbalanced nnPU
+
+- **Used in:** `src/pypu/models/_tabular_ssl.py` (`ImPULSeS`): the imbalanced nnPU loss with
+  the sigmoid loss, which the ImPULSeS code took from this code. The tests
+  (`tests/models/_original_tabular_ssl.py`) hold a copy of it.
+- **Source:** https://github.com/guangxinsuuu/Positive-and-Unlabeled-Learning-from-Imbalanced-Data,
+  the code of "Positive-unlabeled learning from imbalanced data" (G. Su, W. Chen and M. Xu,
+  IJCAI 2021).
+- **License:** MIT.
+
+```
+MIT License
+
+Copyright (c) 2021 214159537
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## ImPULSeS
+
+- **Used in:** `src/pypu/models/impulses.py` and `src/pypu/models/_tabular_ssl.py`
+  (`ImPULSeS`), ported from the PyPU author's tabular adaptation of ImPULSeS: the two stages
+  (contrastive pretraining, then a linear classifier on the frozen encoder), the debiased
+  contrastive loss and the imbalanced nnPU loss (`OversampledPULoss`), which the ImPULSeS code
+  credits to DCL and to Su et al.'s code (see above). The tests
+  (`tests/models/_original_tabular_ssl.py`) hold a copy of the adaptation.
+- **Source:** https://github.com/JSchweisthal/ImPULSeS (commit 6ff036e), by J. Schweisthal,
+  the code of "Robust and efficient imbalanced positive-unlabeled learning with
+  self-supervision" (E. Dorigatti, J. Schweisthal, B. Bischl and M. Rezaei, arXiv:2209.02459,
+  2022).
+- **License:** MIT. The copyright line names no holder.
+
+```
+MIT License
+
+Copyright (c) 2022
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

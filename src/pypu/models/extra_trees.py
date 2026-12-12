@@ -15,13 +15,12 @@ from sklearn.utils import check_random_state
 from sklearn.utils.parallel import Parallel, delayed
 
 from pypu.base import BasePUClassifier
-from pypu.utils.validation import check_prior
+from pypu.models._scenario import unlabeled_prior
 
 _MAX_INT = np.iinfo(np.int32).max
 _LEAF = -1
 _RISK_ESTIMATORS = ("uPU", "nnPU")
 _LOSSES = ("quadratic", "logistic")
-_SCENARIOS = ("single", "case_control")
 
 
 @dataclass
@@ -248,7 +247,7 @@ class PUExtraTrees(BasePUClassifier):
     def _fit(self, X, s):
         params = self._tree_parameters(X.shape[1])
         n_estimators = _positive_int(self.n_estimators, "n_estimators")
-        self.unlabeled_prior_ = _unlabeled_prior(self, s)
+        self.unlabeled_prior_ = unlabeled_prior(self, s)
         self.max_features_ = params["max_features"]
 
         # As scikit-learn's forests: one seed per tree, drawn in turn.
@@ -452,31 +451,6 @@ def _tree_importances(tree, n_features):
     internal = tree.feature != _LEAF
     np.add.at(importances, tree.feature[internal], tree.risk_reduction[internal])
     return importances
-
-
-def _unlabeled_prior(model, s):
-    """Return the share of positives among the unlabeled samples implied by the prior."""
-    if model.scenario not in _SCENARIOS:
-        raise ValueError(f"scenario must be one of {list(_SCENARIOS)}, got {model.scenario!r}.")
-    if model.prior is None:
-        raise ValueError(
-            f"{type(model).__name__} needs the class prior: pass prior=P(y=1), the fraction "
-            "of positives in the population."
-        )
-    prior = check_prior(model.prior)
-    if model.scenario == "case_control":
-        return prior
-    n_samples, n_labeled = s.size, int(np.count_nonzero(s))
-    unlabeled_prior = (prior * n_samples - n_labeled) / (n_samples - n_labeled)
-    if unlabeled_prior <= 0:
-        raise ValueError(
-            f"prior={prior} must be above the fraction of labeled samples "
-            f"({n_labeled / n_samples:.4f}): {type(model).__name__} needs positives among the "
-            "unlabeled samples. Check that you passed the class prior P(y=1) and not the "
-            "label frequency P(s=1 | y=1), or pass scenario='case_control' if the labeled "
-            "positives were drawn apart from the unlabeled samples."
-        )
-    return unlabeled_prior
 
 
 def _positive_int(value, name, *, allow_none=False):

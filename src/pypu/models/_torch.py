@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import math
 import numbers
 import sys
@@ -22,7 +23,7 @@ try:
     import torch
 except ImportError as exc:  # pragma: no cover - depends on the installed extras
     raise ImportError(
-        "LBE, PUe and ALMPU need PyTorch: install it with `pip install 'pypu-learn[torch]'` (see "
+        "PyPU's neural models need PyTorch: install it with `pip install 'pypu-learn[torch]'` (see "
         "https://pytorch.org for builds with GPU support)."
     ) from exc
 
@@ -42,6 +43,21 @@ def single_thread():
         yield
     finally:
         torch.set_num_threads(n_threads)
+
+
+class SingleThreadCopyMixin:
+    """Make ``copy.deepcopy`` of a fitted model copy its networks on one PyTorch thread.
+
+    PyTorch copies large tensors on several threads, which crashes on macOS (see above).
+    """
+
+    def __deepcopy__(self, memo):
+        copied = type(self).__new__(type(self))
+        memo[id(self)] = copied
+        with single_thread():
+            for name, value in self.__dict__.items():
+                setattr(copied, name, copy.deepcopy(value, memo))
+        return copied
 
 
 def torch_seed(random_state) -> int:
@@ -94,6 +110,23 @@ def check_positive_float(name: str, value) -> float:
         or value <= 0
     ):
         raise ValueError(f"{name} must be a positive number, got {value!r}.")
+    return float(value)
+
+
+def check_number_in(name: str, value, low, high, *, closed_low=False, closed_high=False) -> float:
+    """Return ``value`` as a float, or raise ``ValueError`` unless it lies between the bounds.
+
+    The bounds are excluded unless ``closed_low`` or ``closed_high`` includes them.
+    """
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, numbers.Real)
+        or not math.isfinite(value)
+        or not (low <= value if closed_low else low < value)
+        or not (value <= high if closed_high else value < high)
+    ):
+        interval = f"{'[' if closed_low else '('}{low}, {high}{']' if closed_high else ')'}"
+        raise ValueError(f"{name} must be a number in {interval}, got {value!r}.")
     return float(value)
 
 

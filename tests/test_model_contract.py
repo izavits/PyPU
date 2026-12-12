@@ -51,6 +51,10 @@ MODEL_PARAMS = {
     "PUe": {"n_steps": 2000, "learning_rate": 0.01},
     # 500 steps instead of the 5000 of the defaults, to keep the checks quick.
     "ALMPU": {"n_warmup_epochs": 5, "n_finetune_epochs": 5, "n_steps_per_epoch": 50},
+    # 30 pretraining epochs instead of 500, to keep the checks quick. The checks' data have up
+    # to 75% labeled samples, more than a prior of 0.3 allows in the single-training-set
+    # scenario.
+    "ImPULSeS": {"prior": 0.3, "scenario": "case_control", "n_pretrain_epochs": 30},
     "RebalancedPU": {"prior": 0.3},
     "PropensityWeightedPU": {"propensity": 0.5},
 }
